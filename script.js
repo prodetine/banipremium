@@ -62,6 +62,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
     event.preventDefault();
     const status = form.querySelector('.form-status');
     const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
     const originalSubmitText = submit.textContent;
     const data = new FormData(form);
     const name = String(data.get('name') || '').trim();
@@ -69,17 +70,28 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
 
     status.className = 'form-status';
     status.textContent = '';
-    if (name.length < 2 || phone.replace(/\D/g, '').length < 10) {
+    const digits = phone.replace(/\D/g, '');
+    if (name.length < 2 || name.length > 80 || digits.length < 10 || digits.length > 15) {
       status.textContent = 'Проверьте имя и номер телефона.';
+      status.classList.add('error');
+      return;
+    }
+
+    if (data.get('consent') !== 'on') {
+      status.textContent = 'Подтвердите согласие на обработку данных.';
       status.classList.add('error');
       return;
     }
 
     submit.disabled = true;
     submit.textContent = 'Отправляем…';
+    status.textContent = 'Отправляем заявку…';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 22000);
     try {
       const response = await fetch(leadEndpoint, {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
@@ -92,15 +104,19 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
         })
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'Не удалось отправить заявку');
+      if (!response.ok || result.ok !== true) throw new Error('Lead delivery was not confirmed');
       form.reset();
       status.textContent = 'Спасибо! Заявка принята. Мы свяжемся с вами в рабочее время.';
       status.classList.add('success');
       if (form.closest('#quiz')) window.saunaQuiz?.markSubmitted();
-    } catch (error) {
-      status.textContent = 'Не получилось отправить заявку. Позвоните нам: +7 915 775-09-09.';
+    } catch {
+      const phoneLink = document.createElement('a');
+      phoneLink.href = 'tel:+79157750909';
+      phoneLink.textContent = '+7 915 775-09-09';
+      status.replaceChildren('Не удалось подтвердить отправку. Можно повторить попытку или позвонить нам по номеру ', phoneLink, '.');
       status.classList.add('error');
     } finally {
+      clearTimeout(timeout);
       submit.disabled = false;
       submit.textContent = originalSubmitText;
     }

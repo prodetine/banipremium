@@ -314,3 +314,62 @@ body.quiz-open{overflow:hidden}
   .brand-intro-desktop { display: none; }
   .brand-intro-mobile { display: block; }
 }
+
+.document-card {
+  min-height: 180px;
+  padding: 22px;
+  gap: 12px;
+  border: 1px solid #e8d9bf;
+  border-radius: 12px;
+  background: #fbf5e8;
+  color: #233247;
+  box-shadow: 0 8px 20px #0003;
+}
+
+.document-card::before {
+  width: 30px;
+  height: 36px;
+  margin-bottom: 4px;
+  border-color: #986124;
+  background: repeating-linear-gradient(to bottom, #986124 0 1px, transparent 1px 5px) center 12px / 13px 11px no-repeat;
+}
+
+.document-card strong {
+  color: inherit;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  overflow-wrap: normal;
+  hyphens: auto;
+  line-height: 1.25;
+}
+
+.document-card small {
+  margin-top: auto;
+  color: #764610;
+  font-weight: 650;
+}
+
+.document-card small span { margin-left: 4px; }
+
+.document-card:hover, .document-card:focus-visible {
+  border-color: #efba4d;
+  background: #fffaf0;
+}
+
+.document-card:focus-visible {
+  outline: 2px solid #efba4d;
+  outline-offset: 3px;
+}
+
+.form-status a { text-decoration: underline; }
+
+@media (max-width: 500px) {
+  .document-grid { gap: 12px; }
+  .document-card { min-height: 160px; padding: 16px 14px; }
+  .document-card small { font-size: 13px; }
+}
+
+@media (forced-colors: active) {
+  .document-card, .document-card small { color: LinkText; }
+  .document-card strong { -webkit-text-fill-color: LinkText; }
+}
