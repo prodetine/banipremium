@@ -307,3 +307,10 @@ body.quiz-open{overflow:hidden}
 .hero-selection .selection-photo{inset:0;width:100%;object-position:57% center}
 @media(min-width:761px){.hero-selection::after{background:linear-gradient(90deg,#07101999 0%,#07101970 42%,#07101924 100%),linear-gradient(0deg,#07101999 0%,#07101980 28%,transparent 60%)}.hero-selection .selection-benefits span{color:#e0e5ea;text-shadow:0 1px 5px #0009}}
 @media(max-width:760px){.hero-selection::after{background:#07101999}}
+
+.brand-intro-mobile { display: none; }
+
+@media (max-width: 760px) {
+  .brand-intro-desktop { display: none; }
+  .brand-intro-mobile { display: block; }
+}
