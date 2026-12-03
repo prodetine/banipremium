@@ -1,0 +1,30 @@
+name: Diagnose public lead endpoint
+on:
+  push:
+    branches: [codex/diagnose-lead-connection]
+permissions:
+  contents: read
+jobs:
+  public-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check CORS and request validation without submitting a lead
+        shell: bash
+        run: |
+          url='https://functions.yandexcloud.net/d4e7krvllu4d6glh521n'
+          origin='https://prodetine.github.io'
+          for method in OPTIONS POST; do
+            echo "Method: $method"
+            headers=(-H "Origin: $origin")
+            body=()
+            if [ "$method" = OPTIONS ]; then
+              headers+=(-H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type')
+            else
+              headers+=(-H 'Content-Type: application/json')
+              body+=(--data '{}')
+            fi
+            curl --max-time 12 --silent --show-error --request "$method" "${headers[@]}" "${body[@]}" --dump-header "$RUNNER_TEMP/lead-headers" --output "$RUNNER_TEMP/lead-response" "$url" || true
+            grep -Ei '^(HTTP/|access-control-allow-origin:|access-control-allow-headers:|access-control-allow-methods:)' "$RUNNER_TEMP/lead-headers" || true
+            if [ -f "$RUNNER_TEMP/lead-response" ]; then head -c 260 "$RUNNER_TEMP/lead-response"; echo; fi
+          done
