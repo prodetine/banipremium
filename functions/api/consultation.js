@@ -1,11 +1,11 @@
 import { json } from '../_utils.js';
+import { onRequestPost as sendToTelegram } from './telegram.js';
 
 const siteOrigin = 'https://prodetine.github.io';
 const pagesOrigin = 'https://banizhochki.pages.dev';
-const upstream = 'https://functions.yandexcloud.net/d4e7krvllu4d6glh521n';
 const maxBodyBytes = 12000;
 
-export async function onRequest({ request }) {
+export async function onRequest({ request, env }) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== siteOrigin && origin !== pagesOrigin) {
     return json({ error: 'Forbidden' }, 403);
@@ -43,17 +43,39 @@ export async function onRequest({ request }) {
     return json({ error: 'Invalid request' }, 400, headers);
   }
 
+  let data;
   try {
-    const response = await fetch(upstream, {
-      method: 'POST',
-      headers: { Origin: siteOrigin, 'Content-Type': 'application/json' },
-      body: body.subarray(0, length),
-      redirect: 'error',
-      signal: AbortSignal.timeout(20500)
-    });
-    const data = await response.json();
-    return json(data, response.status, headers);
+    const text = new TextDecoder().decode(body.subarray(0, length));
+    if (text.length > 3000) return json({ error: 'Request too large' }, 413, headers);
+    data = JSON.parse(text);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return json({ error: 'Invalid request' }, 400, headers);
+    }
   } catch {
-    return json({ error: 'Не удалось подтвердить отправку' }, 502, headers);
+    return json({ error: 'Invalid request' }, 400, headers);
   }
+
+  if (data.website) return json({ ok: true }, 200, headers);
+  const name = String(data.name || '').trim().replace(/\s+/g, ' ');
+  const phone = String(data.phone || '').replace(/[^\d+]/g, '');
+  const digits = phone.replace(/\D/g, '');
+  const elapsed = Number(data.elapsed);
+  if (name.length < 2 || name.length > 80 || digits.length < 10 || digits.length > 15 ||
+      data.consent !== true || !Number.isFinite(elapsed) || elapsed < 500) {
+    return json({ error: 'Проверьте имя, телефон и согласие.' }, 400, headers);
+  }
+
+  const deadline = Date.parse(data.giftDeadline);
+  const now = Date.now();
+  const giftRequested = data.giftRequested === true && deadline > now && deadline <= now + 86400000;
+  const relayRequest = new Request(request.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.TELEGRAM_RELAY_KEY || ''}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ name, phone, quiz: data.quiz, consent: true, giftRequested })
+  });
+  const result = await sendToTelegram({ request: relayRequest, env });
+  return new Response(result.body, { status: result.status, headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' } });
 }
