@@ -55,6 +55,18 @@ document.querySelectorAll('.reveal').forEach((element) => {
 
 const normalizePhone = normalizeLeadPhone;
 const leadEndpoint = 'https://functions.yandexcloud.net/d4e7krvllu4d6glh521n';
+const leadFallback = 'https://banizhochki.pages.dev/api/consultation';
+
+async function findLeadEndpoint() {
+  // Select a route before sending contact data. A failed POST may already have reached Telegram.
+  try {
+    const response = await fetch(leadEndpoint, { cache: 'no-store', signal: AbortSignal.timeout(3000) });
+    if (response.status === 405) return leadEndpoint;
+  } catch {
+    // The browser could not reach the Yandex endpoint directly.
+  }
+  return leadFallback;
+}
 
 document.querySelectorAll('[data-lead-form]').forEach((form) => {
   const startedAt = Date.now();
@@ -89,7 +101,8 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 22000);
     try {
-      const response = await fetch(leadEndpoint, {
+      const endpoint = await findLeadEndpoint();
+      const response = await fetch(endpoint, {
         method: 'POST',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
