@@ -14,7 +14,7 @@
   <link rel="icon" href="assets/logo-web.png" type="image/png">
   <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261007d">
-  <link rel="stylesheet" href="styles-trw.css?v=20261204a">
+  <link rel="stylesheet" href="styles-trw.css?v=20261204b">
 </head>
 <body>
 <a class="skip-link" href="#main">К содержанию</a>
@@ -22,7 +22,7 @@
   <a class="brand" href="#top" aria-label="Бани-бочки Премиум — на главную"><img src="assets/logo-web.png" alt="Бани-бочки Премиум" width="180" height="60"></a>
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
   <nav class="main-nav" id="main-nav" aria-label="Основная навигация"><a href="#benefits">Польза и отдых</a><a href="#catalog">Модели и цены</a><a href="#advantages">Качество</a><a href="#reviews">Отзывы</a><a href="#faq">Вопросы</a></nav>
-  <div class="header-contact"><a class="header-phone" href="tel:+79157750909">+7 915 775-09-09</a><span class="working-status">Вт–Вс, 10:00–17:00</span></div>
+  <div class="header-contact"><a class="header-phone" href="tel:+79157750909">+7 915 775-09-09</a><span class="working-status"><i aria-hidden="true"></i>Сейчас работаем</span></div>
 </div></header>
 <main id="main">
 <section class="hero hero-selection" aria-labelledby="hero-title">
@@ -109,10 +109,14 @@
         </div>
       </div>
     </section>
-<section class="container catalog-equipment" aria-label="Комплектация бань">
-<div class="equipment-teaser" id="equipment">
-  <a class="equipment-link" href="equipment.html"><span><strong>Базовая комплектация бань-бочек</strong><small>Печь, дымоход, электрика и отделка уже включены. Посмотреть полный список</small></span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-</div>
+<section class="container catalog-equipment" id="equipment" aria-labelledby="catalog-equipment-title">
+  <div class="catalog-equipment-panel">
+    <div>
+      <h2 id="catalog-equipment-title">Базовая комплектация бань-бочек</h2>
+      <p>Печь, дымоход, электрика и отделка уже включены.</p>
+    </div>
+    <a class="button" href="equipment.html">Что входит в комплектацию</a>
+  </div>
 </section>
 <section class="section frame-projects" id="frame-projects"><div class="container"><h2 class="center-heading">КАРКАСНЫЕ<br><em>ДОМА И БАНИ.</em></h2><div class="frame-projects-grid"><article class="frame-project"><img src="assets/frame-project-1.jpg" alt="Каркасный дом с террасой" width="1448" height="1086" loading="lazy"><a class="button" href="quiz.html?model=frame-home-1">Обсудить проект</a></article><article class="frame-project"><img src="assets/frame-project-2.jpg" alt="Каркасный дом с террасой" width="1561" height="1008" loading="lazy"><a class="button" href="quiz.html?model=frame-home-2">Выбрать свой дом</a></article><article class="frame-project"><img src="assets/frame-project-6.jpg" alt="Каркасный дом с террасой" width="1697" height="927" loading="lazy"><a class="button" href="quiz.html?model=frame-sauna">Подобрать каркасную баню</a></article><article class="frame-project"><img src="assets/frame-project-7.jpg" alt="Каркасный дом с панорамными окнами" width="1678" height="937" loading="lazy"><a class="button" href="quiz.html?model=frame-home-4">Рассчитать мой проект</a></article><article class="frame-project"><img src="assets/frame-project-8.jpg" alt="Каркасный дом с панорамными окнами" width="547" height="365" loading="lazy"><a class="button" href="quiz.html?model=frame-home-5">Обсудить планировку</a></article></div>
 </div></section>
@@ -125,7 +129,10 @@
           <address>Владимирская область,<br>Александровский муниципальный округ,<br>деревня Машково, 1</address>
           <dl class="contact-list">
             <div><dt>Телефон</dt><dd><a href="tel:+79157750909">+7 915 775-09-09</a></dd></div>
-            <div><dt>Режим работы</dt><dd>Вт–Вс, 10:00–17:00</dd></div>
+            <div class="contact-hours">
+              <dt>Режим работы в зимнее время</dt>
+              <dd>Вторник — воскресенье<br><span>10:00–16:00</span></dd>
+            </div>
           </dl>
           <a class="button contacts-route" href="https://yandex.ru/maps/?mode=routes&amp;rtext=~%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%2C%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BC%D1%83%D0%BD%D0%B8%D1%86%D0%B8%D0%BF%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%BE%D0%BA%D1%80%D1%83%D0%B3%2C%20%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D1%8F%20%D0%9C%D0%B0%D1%88%D0%BA%D0%BE%D0%B2%D0%BE%2C%201&amp;rtt=auto" target="_blank" rel="noopener">Построить маршрут</a>
         </div>
@@ -169,7 +176,7 @@
   </div>
 </div></section>
 <section class="section benefits" id="benefits"><div class="container">
-  <div class="benefits-heading"><h2>БОЛЬШЕ, ЧЕМ<br><em>ПРОСТО БАНЯ.</em></h2><p>8 причин сделать настоящий отдых<br>частью своей жизни.</p></div>
+  <div class="benefits-heading"><h2>БОЛЬШЕ, ЧЕМ<br><em>ПРОСТО БАНЯ.</em></h2><p>9 причин сделать настоящий отдых<br>частью своей жизни.</p></div>
   <div class="benefits-grid"><article class="benefit"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg><h3>ДЕТОКС И СИЯЮЩАЯ КОЖА</h3><p>Жар запускает мощное потоотделение, поры раскрываются, и вы выходите чище, легче и свежее.</p></article>
 <article class="benefit"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9S4 17 4 12V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><h3>ИММУНИТЕТ И ЗАКАЛИВАНИЕ</h3><p>Жар и прохлада тренируют организм и делают вас выносливее к простудам и перепадам погоды.</p></article>
 <article class="benefit"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3c1 5-5 6-3 11 2-1 3-3 3-5 4 3 6 5 6 8a7 7 0 0 1-14 0c0-4 3-6 3-9 1 2 2 2 2 2s3-3 3-7Z"/></svg><h3>СЖИГАЙТЕ КАЛОРИИ, ПОКА ОТДЫХАЕШЬ</h3><p>Пульс растёт, организм работает, а вы просто сидите: лёгкость в теле и минус отёки.</p></article>
@@ -178,6 +185,7 @@
 <article class="benefit"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 3-3m8 18 3-3M3 8l5-5m8 18 5-5M6 6l12 12m-9-3 6-6"/></svg><h3>МЫШЦЫ И СУСТАВЫ БЕЗ НАПРЯЖЕНИЯ</h3><p>Глубокий прогрев снимает зажимы после тренировки, смены или дня за компьютером.</p></article>
 <article class="benefit"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18l-2 8H5l-2-8Zm3 0V6a3 3 0 0 1 6 0"/><path d="M10 6h4m2 0v3m3-3v3"/></svg><h3>СПА У ВАС ДОМА, НАТУРАЛЬНО</h3><p>Живое дерево, веники, травяные пары и холодный контраст: всё, за что в городе платят тысячи, у вас во дворе.</p></article>
 
+<article class="benefit"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="4" cy="9" r="2"/><circle cx="20" cy="9" r="2"/><path d="M7 21v-5a5 5 0 0 1 10 0v5M1 20v-4a3 3 0 0 1 3-3m19 7v-4a3 3 0 0 0-3-3"/></svg><h3>МЕСТО, ГДЕ СОБИРАЮТСЯ СВОИ</h3><p>Без гаджетов и спешки, только живое общение и настоящий отдых, здесь рождаются семейные традиции.</p></article>
 <article class="benefit"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9v12h14V9m-9 12v-7h4v7"/></svg><h3>ВЛОЖЕНИЕ В ДОМ И В СЕБЯ</h3><p>Баня поднимает ценность участка и служит круглый год, без абонементов и очередей.</p></article></div>
   <div class="section-action"><a class="button" href="quiz.html">Подобрать баню для отдыха</a><p><strong>Покупаете один раз.</strong> Отдыхаете круглый год.</p></div>
 </div></section>
