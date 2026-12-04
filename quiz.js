@@ -1,96 +1,181 @@
 (() => {
-  // Replace these four entries when the final questions are approved.
-  const questions = [
-    { title: 'Какую баню вы рассматриваете?', options: ['Баню-бочку', 'Каркасную баню', 'Пока выбираю — нужна помощь'] },
-    { title: 'Сколько человек будут отдыхать вместе?', options: ['1–2 человека', '3–4 человека', '5 и больше'] },
-    { title: 'Когда хотите установить баню?', options: ['В ближайший месяц', 'Через 2–3 месяца', 'Пока присматриваюсь'] },
-    { title: 'На какой бюджет ориентируетесь?', options: ['До 300 000 ₽', '300 000–500 000 ₽', 'От 500 000 ₽', 'Хочу сравнить варианты'] }
-  ];
-  const DAY = 24 * 60 * 60 * 1000;
-  let deadline = Date.now() + DAY;
-  let submitted = false;
-  try {
-    const saved = Number(localStorage.getItem('banipremium-gift-deadline-v1'));
-    if (saved > 0 && Number.isFinite(saved)) deadline = Math.min(saved, deadline);
-    else localStorage.setItem('banipremium-gift-deadline-v1', String(deadline));
-    submitted = localStorage.getItem('banipremium-gift-submitted-v1') === 'yes';
-  } catch { /* The form remains usable when browser storage is disabled. */ }
   const dialog = document.querySelector('#quiz');
   if (!dialog) {
     if (location.hash === '#quiz') location.replace('quiz.html');
     return;
   }
-  const answers = Array(questions.length).fill(null);
+
+  // The order of the barrel models follows the public catalog.
+  const models = {
+    bochka: ['Баня-бочка', 200000],
+    viking: ['Викинг', 395000],
+    'quadro-oval': ['Квадро-овал', 550000],
+    'quadro-bochka': ['Квадро-бочка', 210000],
+    'quadro-deluxe': ['Квадро Делюкс', 600000],
+    parus: ['Парус', 390000],
+    trailer: ['Баня на прицепе', 350000],
+    'frame-home-1': ['Каркасный дом · проект 1'],
+    'frame-home-2': ['Каркасный дом · проект 2'],
+    'frame-sauna': ['Каркасная баня · проект 3'],
+    'frame-home-4': ['Каркасный дом · проект 4'],
+    'frame-home-5': ['Каркасный дом · проект 5']
+  };
+  const modelId = new URLSearchParams(location.search).get('model');
+  const model = Object.hasOwn(models, modelId) ? models[modelId] : null;
+  const isHome = modelId?.startsWith('frame-home-') && model;
+  const money = value => new Intl.NumberFormat('ru-RU').format(value) + '\u00a0₽';
+  const selectedText = model ? model[0] + (model[1] ? ' — от ' + money(model[1]) : '') : '';
+  const kind = ['Баню-бочку', 'Каркасную баню', 'Каркасный дом', 'Пока выбираю — нужна помощь'];
+  const timing = ['В ближайший месяц', 'Через 2–3 месяца', 'Пока присматриваюсь'];
+  const questions = [
+    model
+      ? { title: 'Что вас интересует в этом проекте?', options: ['Рассчитать выбранный вариант', 'Сравнить с похожими вариантами', 'Уточнить комплектацию'] }
+      : { title: 'Что вы рассматриваете?', options: kind },
+    {
+      title: 'На сколько человек рассчитываете?',
+      options: ['1–2 человека', '3–4 человека', '5 и больше']
+    },
+    { title: 'Когда планируете покупку?', options: timing },
+    { title: 'На какой бюджет ориентируетесь?', options: ['До 300 000 ₽', '300 000–500 000 ₽', 'От 500 000 ₽', 'Хочу сравнить варианты'] }
+  ];
+  const homeBudget = ['До 1 000 000 ₽', '1 000 000–2 000 000 ₽', 'От 2 000 000 ₽', 'Хочу обсудить бюджет'];
+  const questionAt = index => {
+    const home = isHome || (!model && answers[0] === 'Каркасный дом');
+    if (index === 3 && home) return { ...questions[index], options: homeBudget };
+    return questions[index];
+  };
+  const key = 'banipremium-selection-v2:' + (model ? modelId : 'all');
+  const answers = questions.map(() => null);
   let step = 0;
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(key) || 'null');
+    if (Array.isArray(draft)) {
+      answers.forEach((_, index) => {
+        if (questionAt(index).options.includes(draft[index])) answers[index] = draft[index];
+      });
+      const unanswered = answers.indexOf(null);
+      step = unanswered < 0 ? questions.length : unanswered;
+    }
+  } catch { /* The selection still works when storage is unavailable. */ }
+
   const heading = dialog.querySelector('#quiz-heading');
   const fieldset = dialog.querySelector('.quiz-options');
   const next = dialog.querySelector('.quiz-next');
   const back = dialog.querySelector('.quiz-back');
-  const form = dialog.querySelector('[data-lead-form]');
-  const submit = form.querySelector('[type=submit]');
   const questionView = dialog.querySelector('#quiz-question-view');
   const resultView = dialog.querySelector('#quiz-result-view');
+  const resultHeading = dialog.querySelector('#quiz-result-heading');
+  const summary = dialog.querySelector('#quiz-summary');
   const progress = dialog.querySelector('progress');
-  const clock = dialog.querySelector('[data-gift-timer]');
-  const intro = dialog.querySelector('.quiz-contact-intro');
-  const tick = () => {
-    const remaining = Math.max(0, deadline - Date.now());
-    const seconds = Math.floor(remaining / 1000);
-    clock.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
-    dialog.classList.toggle('gift-expired', !remaining && !submitted);
-    dialog.querySelector('[data-timer-label]').textContent = submitted ? 'Заявка принята' : remaining ? 'Осталось' : 'Время истекло';
-    clock.hidden = submitted;
-    if (!remaining && !submitted) {
-      intro.textContent = 'Время закрепления подарка истекло. Оставьте телефон — поможем подобрать баню и уточним доступные предложения.';
-      if (!submit.disabled) submit.textContent = 'Получить подбор бани';
+  const stepLabel = dialog.querySelector('#quiz-step-label');
+  const selected = dialog.querySelector('#quiz-selected');
+  const edit = dialog.querySelector('.quiz-edit');
+
+  if (model) {
+    selected.hidden = false;
+    selected.textContent = 'Вы выбрали: ' + selectedText;
+    if (modelId.startsWith('frame-')) {
+      document.querySelector('.quiz-return').href = 'index.html#frame-projects';
+      document.querySelector('.quiz-return').textContent = 'Вернуться к проектам';
     }
+  }
+
+  const save = () => {
+    try { sessionStorage.setItem(key, JSON.stringify(answers)); } catch { /* Storage is optional. */ }
   };
-  const updateProgress = () => {
-    const percent = answers.filter(a => a !== null).length * 25;
-    progress.value = percent;
-    progress.textContent = `${percent}%`;
-    dialog.style.setProperty('--quiz-progress', `${percent}%`);
-    dialog.querySelector('#quiz-percent').textContent = `${percent}%`;
-    dialog.querySelector('#quiz-step-label').textContent = step === questions.length ? '4 ответа из 4 — готово' : `Вопрос ${step + 1} из 4`;
-  };
-  const render = (focus = true) => {
+
+  function showSummary() {
+    summary.replaceChildren();
+    answers.forEach((value, index) => {
+      const row = document.createElement('div');
+      const label = document.createElement('dt');
+      label.textContent = questionAt(index).title;
+      const answer = document.createElement('dd');
+      answer.textContent = value;
+      row.append(label, answer);
+      summary.append(row);
+    });
+    const price = dialog.querySelector('#quiz-result-price');
+    const budget = answers[3];
+    if (model) {
+      price.textContent = model[1]
+        ? 'Цена модели в базовой комплектации — от ' + money(model[1]) + '. Доставку и выбранные опции рассчитаем отдельно.'
+        : 'Стоимость проекта рассчитаем по вашим размерам и комплектации.';
+    } else if (answers[0] === 'Баню-бочку') {
+      const options = Object.values(models).filter(([, value]) => value && (
+        budget === 'До 300 000 ₽' ? value < 300000 :
+        budget === '300 000–500 000 ₽' ? value >= 300000 && value < 500000 :
+        budget === 'От 500 000 ₽' ? value >= 500000 : value <= 210000
+      ));
+      const label = budget === 'Хочу сравнить варианты' ? 'Для сравнения: ' : 'Модели в выбранном бюджете: ';
+      price.textContent = label + options.map(([name, value]) => name + ' от ' + money(value)).join(', ') + '.';
+    } else {
+      price.textContent = 'Уточним подходящие варианты и ориентир по цене по вашим ответам.';
+    }
+  }
+
+  function render(focus = true) {
     const done = step === questions.length;
     questionView.hidden = done;
     resultView.hidden = !done;
-    dialog.setAttribute('aria-labelledby', done ? 'quiz-result-heading' : 'quiz-heading');
-    updateProgress(); tick();
+    selected.hidden = !model || done;
+    progress.value = done ? questions.length : step;
+    stepLabel.textContent = done ? '4 ответа из 4' : 'Вопрос ' + (step + 1) + ' из 4';
     if (done) {
-      if (focus) dialog.querySelector('#quiz-result-heading').focus();
+      resultHeading.textContent = model ? selectedText : 'Ваш выбор';
+      showSummary();
+      if (focus) resultHeading.focus();
       return;
     }
-    heading.textContent = questions[step].title;
-    fieldset.querySelectorAll('label').forEach(el => el.remove());
-    questions[step].options.forEach((option, index) => {
+    const question = questionAt(step);
+    heading.textContent = question.title;
+    fieldset.replaceChildren();
+    question.options.forEach(option => {
       const label = document.createElement('label');
       const radio = document.createElement('input');
-      radio.type = 'radio'; radio.name = 'quiz-answer'; radio.value = option;
-      radio.checked = answers[step] === index;
-      radio.addEventListener('change', () => { answers[step] = index; next.disabled = false; updateProgress(); });
-      const text = document.createElement('span'); text.textContent = option;
-      label.append(radio, text); fieldset.append(label);
+      radio.type = 'radio';
+      radio.name = 'quiz-answer';
+      radio.value = option;
+      radio.checked = answers[step] === option;
+      radio.addEventListener('change', () => {
+        answers[step] = option;
+        if (!questionAt(3).options.includes(answers[3])) answers[3] = null;
+        next.disabled = false;
+        save();
+      });
+      const text = document.createElement('span');
+      text.textContent = option;
+      label.append(radio, text);
+      fieldset.append(label);
     });
     back.hidden = step === 0;
     next.disabled = answers[step] === null;
-    next.textContent = step === questions.length - 1 ? 'Посмотреть подарок' : 'Далее';
+    next.textContent = step === questions.length - 1 ? 'Посмотреть ответы' : 'Далее';
     if (focus) heading.focus();
-  };
-  next.addEventListener('click', () => { if (answers[step] !== null) { step++; render(); } });
-  back.addEventListener('click', () => { if (step > 0) { step--; render(); } });
-  dialog.querySelector('.quiz-edit').addEventListener('click', () => { step = 0; render(); });
+  }
+
+  next.addEventListener('click', () => {
+    if (answers[step] === null) return;
+    step++;
+    render();
+  });
+  back.addEventListener('click', () => { step--; render(); });
+  edit.addEventListener('click', () => { step = 0; render(); });
   window.saunaQuiz = {
-    getLeadDetails: () => ({ quiz: questions.map((q,i) => ({ question:q.title, answer:q.options[answers[i]] || '' })), giftDeadline: new Date(deadline).toISOString(), giftRequested: Date.now() < deadline }),
+    // Both lead routes preserve four answer rows; include the selection and price in the first.
+    getLeadDetails: () => ({ quiz: answers.map((answer, index) => ({
+      question: index === 0 && model ? 'Выбранная модель и запрос' : questionAt(index).title,
+      answer: index === 0 && model ? selectedText + '. ' + answer : answer
+    })) }),
+    setSubmitting: active => { edit.disabled = active; },
     markSubmitted: () => {
-      submitted = true;
-      try { localStorage.setItem('banipremium-gift-submitted-v1','yes'); } catch {}
-      form.querySelector('.form-status').textContent = Date.now() < deadline ? 'Спасибо! Заявка принята. Подарок при заказе бани закреплён за вашей заявкой. Мы свяжемся с вами.' : 'Спасибо! Заявка принята. Мы свяжемся с вами и поможем подобрать баню.';
-      tick();
+      try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
+      resultView.hidden = true;
+      dialog.querySelector('.quiz-progress-wrap').hidden = true;
+      stepLabel.hidden = true;
+      dialog.querySelector('#quiz-confirmation').hidden = false;
+      dialog.querySelector('#quiz-confirmation-heading').focus();
     }
   };
-  tick(); setInterval(tick,1000);
   render(false);
 })();

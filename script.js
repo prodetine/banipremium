@@ -83,8 +83,15 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
     status.className = 'form-status';
     status.textContent = '';
     const digits = phone.replace(/\D/g, '');
-    if (name.length < 2 || name.length > 80 || digits.length < 10 || digits.length > 15) {
-      status.textContent = 'Проверьте имя и номер телефона.';
+    if (name.length < 2 || name.length > 80) {
+      status.textContent = 'Укажите имя из 2–80 символов.';
+      form.elements.name.focus();
+      status.classList.add('error');
+      return;
+    }
+    if (digits.length < 10 || digits.length > 15) {
+      status.textContent = 'Проверьте номер телефона. Укажите от 10 до 15 цифр.';
+      form.elements.phone.focus();
       status.classList.add('error');
       return;
     }
@@ -98,6 +105,8 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
     submit.disabled = true;
     submit.textContent = 'Отправляем…';
     status.textContent = 'Отправляем заявку…';
+    const quiz = form.closest('#quiz') ? window.saunaQuiz : null;
+    quiz?.setSubmitting(true);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 22000);
     try {
@@ -113,7 +122,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
           website: String(data.get('website') || ''),
           elapsed: Date.now() - startedAt,
           page: window.location.pathname,
-          ...window.saunaQuiz?.getLeadDetails()
+          ...quiz?.getLeadDetails()
         })
       });
       const result = await response.json().catch(() => ({}));
@@ -121,7 +130,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
       form.reset();
       status.textContent = 'Спасибо! Заявка принята. Мы свяжемся с вами в рабочее время.';
       status.classList.add('success');
-      if (form.closest('#quiz')) window.saunaQuiz?.markSubmitted();
+      quiz?.markSubmitted();
     } catch {
       const phoneLink = document.createElement('a');
       phoneLink.href = 'tel:+79157750909';
@@ -132,6 +141,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
       clearTimeout(timeout);
       submit.disabled = false;
       submit.textContent = originalSubmitText;
+      quiz?.setSubmitting(false);
     }
   });
 });
