@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/logo-web.png" type="image/png">
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261007d">
-  <link rel="stylesheet" href="styles-trw.css?v=20261205c">
+  <link rel="stylesheet" href="styles-trw.css?v=20261205d">
 </head>
 <body class="quiz-page">
   <a class="skip-link" href="#quiz">К вопросам подбора</a>
@@ -60,11 +60,13 @@
             <button class="button button-full" type="submit">Запросить расчёт</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
-          <details class="quiz-answers">
-            <summary>Ваши ответы</summary>
-            <dl class="quiz-summary" id="quiz-summary"></dl>
-            <button class="quiz-edit" type="button">Изменить ответы</button>
-          </details>
+          <section class="quiz-answers" aria-label="Ответы в подборе">
+            <div class="quiz-answers-bar">
+              <button class="quiz-answers-toggle" type="button" aria-expanded="false" aria-controls="quiz-summary">Ваши ответы</button>
+              <button class="quiz-edit" type="button">Изменить</button>
+            </div>
+            <dl class="quiz-summary" id="quiz-summary" hidden></dl>
+          </section>
         </div>
         <div id="quiz-confirmation" hidden>
           <h2 id="quiz-confirmation-heading" tabindex="-1">Заявка принята</h2>
@@ -77,6 +79,6 @@
   </main>
   <script src="phone.js?v=20261027b" defer></script>
   <script src="script.js?v=20261204a" defer></script>
-  <script src="quiz.js?v=20261205b" defer></script>
+  <script src="quiz.js?v=20261205d" defer></script>
 </body>
 </html>

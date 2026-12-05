@@ -71,7 +71,7 @@
   const stepLabel = dialog.querySelector('#quiz-step-label');
   const selected = dialog.querySelector('#quiz-selected');
   const edit = dialog.querySelector('.quiz-edit');
-  const answersDetails = dialog.querySelector('.quiz-answers');
+  const answersToggle = dialog.querySelector('.quiz-answers-toggle');
 
   if (model) {
     selected.hidden = false;
@@ -117,7 +117,8 @@
     stepLabel.textContent = done ? '4 ответа из 4' : 'Вопрос ' + (step + 1) + ' из 4';
     if (done) {
       resultHeading.textContent = model ? selectedText : 'Ваш выбор';
-      answersDetails.open = false;
+      summary.hidden = true;
+      answersToggle.setAttribute('aria-expanded', 'false');
       showSummary();
       if (focus) resultHeading.focus();
       return;
@@ -154,6 +155,11 @@
     render();
   });
   back.addEventListener('click', () => { step--; render(); });
+  answersToggle.addEventListener('click', () => {
+    const expanded = summary.hidden;
+    summary.hidden = !expanded;
+    answersToggle.setAttribute('aria-expanded', String(expanded));
+  });
   edit.addEventListener('click', () => { step = 0; render(); });
   window.saunaQuiz = {
     // Both lead routes preserve four answer rows; include the selection and price in the first.
