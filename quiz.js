@@ -71,6 +71,7 @@
   const stepLabel = dialog.querySelector('#quiz-step-label');
   const selected = dialog.querySelector('#quiz-selected');
   const edit = dialog.querySelector('.quiz-edit');
+  const answersDetails = dialog.querySelector('.quiz-answers');
 
   if (model) {
     selected.hidden = false;
@@ -106,6 +107,7 @@
 
   function render(focus = true) {
     const done = step === questions.length;
+    document.body.classList.toggle('quiz-result-active', done);
     questionView.hidden = done;
     resultView.hidden = !done;
     selected.hidden = !model || done;
@@ -115,6 +117,7 @@
     stepLabel.textContent = done ? '4 ответа из 4' : 'Вопрос ' + (step + 1) + ' из 4';
     if (done) {
       resultHeading.textContent = model ? selectedText : 'Ваш выбор';
+      answersDetails.open = false;
       showSummary();
       if (focus) resultHeading.focus();
       return;
@@ -162,6 +165,7 @@
     markSubmitted: () => {
       try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
       resultView.hidden = true;
+      document.body.classList.remove('quiz-result-active');
       progressSection.hidden = true;
       dialog.querySelector('#quiz-confirmation').hidden = false;
       dialog.querySelector('#quiz-confirmation-heading').focus();
