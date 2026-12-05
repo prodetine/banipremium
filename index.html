@@ -14,7 +14,7 @@
   <link rel="icon" href="assets/logo-web.png" type="image/png">
   <link rel="preload" href="assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261007d">
-  <link rel="stylesheet" href="styles-trw.css?v=20261204c">
+  <link rel="stylesheet" href="styles-trw.css?v=20261205e">
 </head>
 <body>
 <a class="skip-link" href="#main">К содержанию</a>
@@ -75,34 +75,43 @@
         <div class="catalog-grid">
           <article class="model-card model-card-wide" id="model-bochka">
             <img src="assets/bochka-classic.jpg" srcset="assets/bochka-classic-small.jpg 640w, assets/bochka-classic.jpg 1200w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1200px) 52vw, 600px" alt="Классическая деревянная баня-бочка со стеклянной дверью" width="1200" height="1200" loading="lazy">
-            <div class="model-overlay"><span class="model-number">01</span><div><h3>Баня-бочка</h3><p>Компактная классика</p></div><strong>от 200 000 ₽</strong><a class="button model-request" href="quiz.html?model=bochka">Подобрать баню-бочку</a></div>
+            <div class="model-overlay"><span class="model-number">01</span><div><h3>Баня-бочка</h3><p>Компактная классика</p></div><strong>от 200 000 ₽</strong><table class="model-price-table">
+          <thead><tr><th scope="col">Размер, м</th><th scope="col">Цена</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2 × 2,1</th><td>200 000 ₽</td></tr>
+            <tr><th scope="row">3 × 2,1</th><td>280 000 ₽</td></tr>
+            <tr><th scope="row">4 × 2,1</th><td>320 000 ₽</td></tr>
+            <tr><th scope="row">5 × 2,1</th><td>390 000 ₽</td></tr>
+            <tr><th scope="row">6 × 2,1</th><td>435 000 ₽</td></tr>
+          </tbody>
+        </table><a class="button model-request" href="quiz.html?model=bochka">Подобрать баню-бочку</a></div>
           </article>
-          <article class="model-card">
+          <article class="model-card" id="model-viking">
             <img src="assets/viking.jpg" alt="Баня Викинг" width="1800" height="1200" loading="lazy">
             <div class="model-overlay">
               <span class="model-number">02</span>
               <div><h3>Викинг</h3><p>Выразительная двухчастная архитектура</p></div>
-              <strong>от 395 000 ₽</strong><a class="button model-request" href="quiz.html?model=viking">Подобрать Викинг</a>
+              <strong>от 395 000 ₽</strong><div class="model-card-actions"><a class="button model-request" href="quiz.html?model=viking">Подобрать Викинг</a><a class="model-photo-link" href="models/viking.html" aria-label="Фото и цены — Викинг">Фото и цены</a></div>
             </div>
           </article>
-          <article class="model-card">
+          <article class="model-card" id="model-quadro-oval">
             <img src="assets/quadro-oval.jpg" alt="Баня Квадро-овал" width="1020" height="574" loading="lazy">
-            <div class="model-overlay"><span class="model-number">03</span><div><h3>Квадро-овал</h3><p>Простор и мягкая геометрия</p></div><strong>от 550 000 ₽</strong><a class="button model-request" href="quiz.html?model=quadro-oval">Подобрать Квадро-овал</a></div>
+            <div class="model-overlay"><span class="model-number">03</span><div><h3>Квадро-овал</h3><p>Простор и мягкая геометрия</p></div><strong>от 550 000 ₽</strong><div class="model-card-actions"><a class="button model-request" href="quiz.html?model=quadro-oval">Подобрать Квадро-овал</a><a class="model-photo-link" href="models/quadro-oval.html" aria-label="Фото и цены — Квадро-овал">Фото и цены</a></div></div>
           </article>
-          <article class="model-card">
+          <article class="model-card" id="model-quadro-bochka">
             <img src="assets/quadro-bochka.jpg" alt="Баня Квадро-бочка" width="1020" height="574" loading="lazy">
-            <div class="model-overlay"><span class="model-number">04</span><div><h3>Квадро-бочка</h3><p>Практичный формат для участка</p></div><strong>от 210 000 ₽</strong><a class="button model-request" href="quiz.html?model=quadro-bochka">Подобрать Квадро-бочку</a></div>
+            <div class="model-overlay"><span class="model-number">04</span><div><h3>Квадро-бочка</h3><p>Практичный формат для участка</p></div><strong>от 210 000 ₽</strong><div class="model-card-actions"><a class="button model-request" href="quiz.html?model=quadro-bochka">Подобрать Квадро-бочку</a><a class="model-photo-link" href="models/quadro-bochka.html" aria-label="Фото и цены — Квадро-бочка">Фото и цены</a></div></div>
           </article>
-          <article class="model-card">
+          <article class="model-card" id="model-quadro-deluxe">
             <img src="assets/quadro-deluxe.jpg" alt="Баня Квадро Делюкс" width="1800" height="1013" loading="lazy">
-            <div class="model-overlay"><span class="model-number">05</span><div><h3>Квадро Делюкс</h3><p>Панорамное остекление и максимум света</p></div><strong>от 600 000 ₽</strong><a class="button model-request" href="quiz.html?model=quadro-deluxe">Подобрать Делюкс</a></div>
+            <div class="model-overlay"><span class="model-number">05</span><div><h3>Квадро Делюкс</h3><p>Панорамное остекление и максимум света</p></div><strong>от 600 000 ₽</strong><div class="model-card-actions"><a class="button model-request" href="quiz.html?model=quadro-deluxe">Подобрать Делюкс</a><a class="model-photo-link" href="models/quadro-deluxe.html" aria-label="Фото и цены — Квадро Делюкс">Фото и цены</a></div></div>
           </article>
-          <article class="model-card">
+          <article class="model-card" id="model-parus">
             <img src="assets/parus.jpg" alt="Баня Парус" width="709" height="927" loading="lazy">
-            <div class="model-overlay"><span class="model-number">06</span><div><h3>Парус</h3><p>Современный силуэт с прямой стеной</p></div><strong>от 390 000 ₽</strong><a class="button model-request" href="quiz.html?model=parus">Подобрать Парус</a></div>
+            <div class="model-overlay"><span class="model-number">06</span><div><h3>Парус</h3><p>Современный силуэт с прямой стеной</p></div><strong>от 390 000 ₽</strong><div class="model-card-actions"><a class="button model-request" href="quiz.html?model=parus">Подобрать Парус</a><a class="model-photo-link" href="models/parus.html" aria-label="Фото и цены — Парус">Фото и цены</a></div></div>
           </article>
           
-          <article class="model-card">
+          <article class="model-card" id="model-trailer">
             <img src="assets/trailer.jpg" alt="Баня на прицепе" width="664" height="517" loading="lazy">
             <div class="model-overlay"><span class="model-number">07</span><div><h3>На прицепе</h3><p>Мобильная баня для новых маршрутов</p></div><strong>от 350 000 ₽</strong><a class="button model-request" href="quiz.html?model=trailer">Подобрать мобильную баню</a></div>
           </article>
@@ -111,11 +120,16 @@
     </section>
 <section class="container catalog-equipment" id="equipment" aria-labelledby="catalog-equipment-title">
   <div class="catalog-equipment-panel">
-    <div>
-      <h2 id="catalog-equipment-title">Базовая комплектация бань-бочек</h2>
-      <p>Печь, дымоход, электрика и отделка уже включены.</p>
+    <div class="equipment-photos">
+      <img class="equipment-photo-room" src="assets/komplekt1.webp" alt="Внутренняя отделка и печь бани" width="804" height="536" loading="lazy">
+      <img class="equipment-photo-stove" src="assets/komplekt2.webp" alt="Каменка в парной" width="320" height="480" loading="lazy">
     </div>
-    <a class="button" href="equipment.html">Что входит в комплектацию</a>
+    <div class="equipment-copy">
+      <h2 id="catalog-equipment-title">Комплектация</h2>
+      <p>Бани готовы к эксплуатации. В комплект входят электрика и освещение, печь с камнями, бак для воды, слив, дымоход и мебель. Внутренние поверхности обработаны антисептиком.</p>
+      <p>По желанию можно добавить опции. Например, выбрать более мощную печь, вынос топки, душевую, шкаф, уличное освещение или боковой вход.</p>
+      <a class="equipment-outline" href="equipment.html">Стандартная комплектация</a>
+    </div>
   </div>
 </section>
 <section class="section frame-projects" id="frame-projects"><div class="container"><h2 class="center-heading">КАРКАСНЫЕ<br><em>ДОМА И БАНИ.</em></h2><div class="frame-projects-grid"><article class="frame-project"><img src="assets/frame-project-1.jpg" alt="Каркасный дом с террасой" width="1448" height="1086" loading="lazy"><a class="button" href="quiz.html?model=frame-home-1">Обсудить проект</a></article><article class="frame-project"><img src="assets/frame-project-2.jpg" alt="Каркасный дом с террасой" width="1561" height="1008" loading="lazy"><a class="button" href="quiz.html?model=frame-home-2">Выбрать свой дом</a></article><article class="frame-project"><img src="assets/frame-project-6.jpg" alt="Каркасный дом с террасой" width="1697" height="927" loading="lazy"><a class="button" href="quiz.html?model=frame-sauna">Подобрать каркасную баню</a></article><article class="frame-project"><img src="assets/frame-project-7.jpg" alt="Каркасный дом с панорамными окнами" width="1678" height="937" loading="lazy"><a class="button" href="quiz.html?model=frame-home-4">Рассчитать мой проект</a></article><article class="frame-project"><img src="assets/frame-project-8.jpg" alt="Каркасный дом с панорамными окнами" width="547" height="365" loading="lazy"><a class="button" href="quiz.html?model=frame-home-5">Обсудить планировку</a></article></div>
@@ -125,7 +139,7 @@
         <div class="contacts-info">
 
           <h2>ПРИЕЗЖАЙТЕ.<br><em>ОЦЕНИТЕ САМИ.</em></h2>
-          <p>Приезжайте посмотреть бани вживую, потрогать брус и посидеть в парной.</p>
+          <p><strong>Выбирать баню по интернету — хорошо, но потрогать её вживую — бесценно. Мы находимся прямо в Александрове и всегда рады гостям. Приезжайте всей семьей!</strong></p>
           <address>Владимирская область,<br>Александровский муниципальный округ,<br>деревня Машково, 1</address>
           <dl class="contact-list">
             <div><dt>Телефон</dt><dd><a href="tel:+79157750909">+7 915 775-09-09</a></dd></div>
