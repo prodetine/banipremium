@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Подбор бани или дома — Бани-бочки Премиум</title>
+  <meta name="theme-color" content="#f4efe6">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/logo-web.png" type="image/png">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261007d">
+  <link rel="stylesheet" href="../styles-trw.css?v=20261205f">
+  <link rel="stylesheet" href="theme.css?v=1">
+</head>
+<body class="editorial quiz-page">
+  <a class="skip-link" href="#quiz">К вопросам подбора</a>
+  <header class="quiz-page-header container">
+    <a class="brand" href="index.html" aria-label="Бани-бочки Премиум — на главную"><span class="editorial-wordmark">Бани-бочки<span>Премиум</span></span></a>
+    <a class="quiz-return" href="index.html#catalog">Вернуться к моделям</a>
+    <a class="header-phone" href="tel:+79157750909">+7 915 775-09-09</a>
+  </header>
+  <main class="quiz-page-main">
+    <section class="quiz-dialog quiz-page-panel" id="quiz" aria-labelledby="quiz-title">
+      <div class="quiz-shell">
+        <h1 id="quiz-title">Подбор бани или дома</h1>
+        <p class="quiz-selected" id="quiz-selected" hidden></p>
+        <div id="quiz-progress-section">
+          <div class="quiz-progress-caption">
+            <span id="quiz-step-label"></span>
+            <span id="quiz-progress-percent">0%</span>
+          </div>
+          <div class="quiz-progress-track">
+            <progress class="quiz-progress" max="4" value="0" aria-label="Прогресс подбора"></progress>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12"/><path d="M12 9H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg>
+          </div>
+          <p class="quiz-progress-note" id="quiz-progress-note">В конце покажем подарок при заказе бани</p>
+        </div>
+        <div id="quiz-question-view">
+          <h2 id="quiz-heading" tabindex="-1"></h2>
+          <fieldset class="quiz-options" aria-labelledby="quiz-heading"></fieldset>
+          <div class="quiz-navigation">
+            <button class="quiz-back" type="button">Назад</button>
+            <button class="button quiz-next" type="button" disabled>Далее</button>
+          </div>
+        </div>
+        <div id="quiz-result-view" hidden>
+          <h2 id="quiz-result-heading" tabindex="-1">Ваш выбор</h2>
+          <p class="quiz-result-price" id="quiz-result-price" hidden></p>
+          <figure class="quiz-reward">
+            <img src="../assets/drovnik-sota.jpg" alt="Деревянный дровник из трёх шестигранных секций" width="1000" height="667" loading="lazy">
+            <figcaption>
+              <span>Подарок при заказе бани</span>
+              <strong>Дровник «Сота»</strong>
+            </figcaption>
+          </figure>
+          <form class="lead-form lead-form-inline" data-lead-form>
+            <label><span>Ваше имя</span><input type="text" name="name" autocomplete="name" minlength="2" maxlength="80" required></label>
+            <label><span>Телефон</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" aria-describedby="phone-reassurance" placeholder="+7 999 000-00-00" required></label>
+            <p class="phone-reassurance" id="phone-reassurance">Без спама и рассылок. Свяжемся только по вашему запросу.</p>
+            <label class="honeypot" aria-hidden="true">Сайт<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            <label class="consent"><input type="checkbox" name="consent" required><span>Даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку данных</a>. <a href="privacy.html" target="_blank" rel="noopener">Политика</a></span></label>
+            <button class="button button-full" type="submit">Запросить расчёт</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+          <section class="quiz-answers" aria-label="Ответы в подборе">
+            <div class="quiz-answers-bar">
+              <button class="quiz-answers-toggle" type="button" aria-expanded="false" aria-controls="quiz-summary">Ваши ответы</button>
+              <button class="quiz-edit" type="button">Изменить</button>
+            </div>
+            <dl class="quiz-summary" id="quiz-summary" hidden></dl>
+          </section>
+        </div>
+        <div id="quiz-confirmation" hidden>
+          <h2 id="quiz-confirmation-heading" tabindex="-1">Заявка принята</h2>
+          <p>Свяжемся с вами в рабочее время и уточним детали расчёта.</p>
+          <a class="button" href="index.html#catalog">Вернуться к моделям</a>
+        </div>
+        <noscript><p>Для подбора включите JavaScript или позвоните нам по номеру <a href="tel:+79157750909">+7 915 775-09-09</a>.</p></noscript>
+      </div>
+    </section>
+  </main>
+  <script src="../phone.js?v=20261027b" defer></script>
+  <script src="../script.js?v=20261204a" defer></script>
+  <script src="../quiz.js?v=20261205d" defer></script>
+</body>
+</html>
