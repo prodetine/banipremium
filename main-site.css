@@ -15,6 +15,38 @@
 .site-header .header-inner { min-height: 96px; }
 .legal-header .container > a:first-child { width: 150px; flex: 0 1 150px; }
 .brand-intro img, .footer-grid img { width: 234px; }
+
+@media (min-width:1100px) {
+  .hero-selection .selection-offer {
+    --hero-heading-offset: clamp(34px, 4vw, 76px);
+    display: grid;
+    grid-area: 1 / 1 / span 2;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+  .hero-selection .selection-offer > :is(h1, .selection-action) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .hero-selection .selection-offer h1 { left: var(--hero-heading-offset); }
+  .hero-selection .selection-offer h1 > br { display: none; }
+  .hero-selection .selection-offer h1 > span,
+  .hero-selection .selection-action > :is(p, .hero-catalog-link) { grid-column: 1 / -1; }
+  .hero-selection .selection-action > .hero-catalog-link { justify-self: start; }
+  .hero-selection .selection-button-position {
+    position: relative;
+    left: var(--hero-heading-offset);
+    inline-size: 0;
+    justify-self: center;
+  }
+  .hero-selection .selection-button-wrap {
+    inline-size: max-content;
+    max-width: none;
+    translate: -50% 0;
+  }
+}
+
 .footer-grid .footer-production {
   max-width: 100%;
   font-size: clamp(1rem, 5vw, 1.125rem);
@@ -135,6 +167,7 @@
   .site-header .brand img, .quiz-page-header .brand img, .legal-header img { height: clamp(62px, 18vw, 77px); }
   .site-header .menu-toggle { padding-inline: 8px; }
   .legal-header .container > a:first-child { max-width: 118px; }
+  .hero-selection .selection-action p { text-wrap: balance; }
   .hero-selection .hero-catalog-link {
     display: block;
     width: fit-content;
