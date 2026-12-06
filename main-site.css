@@ -15,6 +15,21 @@
 .site-header .header-inner { min-height: 96px; }
 .legal-header .container > a:first-child { width: 150px; flex: 0 1 150px; }
 .brand-intro img, .footer-grid img { width: 234px; }
+.footer-grid .footer-production {
+  max-width: 100%;
+  font-size: clamp(1rem, 5vw, 1.125rem);
+  line-height: 1.5;
+}
+
+.header-phone, .choice-own h3 {
+  color: #ffdf83;
+  text-shadow: 0 0 18px #efba4d66, 0 0 38px #c58a2526;
+}
+.choice-own h3 {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+}
 
 .catalog-equipment-panel {
   color: var(--text);
@@ -42,12 +57,56 @@
   text-decoration: none;
 }
 
+.quiz-page .quiz-recommendations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.quiz-recommendation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border: 1px solid #344654;
+  background: #172330;
+}
+.quiz-recommendation img {
+  flex: 0 0 auto;
+  width: clamp(88px, 25vw, 130px);
+  height: clamp(66px, 18vw, 86px);
+  object-fit: cover;
+}
+.quiz-recommendation img[src*='bochka-classic'] { object-position: center 62%; }
+.quiz-recommendation span {
+  padding: 6px 8px 6px 0;
+  color: var(--text);
+  font-size: clamp(1rem, 2.4vw, 1.125rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+.quiz-page .quiz-result-selection {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+@media (max-width:480px) {
+  .quiz-page .quiz-recommendations-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quiz-recommendations-pair .quiz-recommendation { gap: 7px; }
+  .quiz-recommendations-pair img { width: clamp(44px, 15vw, 70px); height: 60px; }
+  .quiz-recommendations-pair span { font-size: .875rem; }
+}
+
 @media (min-width:761px) and (max-width:1040px) {
   .site-header .brand { width: 120px; }
   .site-header .brand img { height: 78px; }
   .site-header .header-inner { min-height: 82px; gap: 12px; }
   .site-header .main-nav { gap: 11px; }
   .site-header .header-contact { gap: 6px; }
+  .footer-grid { grid-template-columns: minmax(278px, 1.3fr) repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width:760px) {

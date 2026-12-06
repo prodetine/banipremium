@@ -29,25 +29,13 @@
   const model = Object.hasOwn(models, modelId) ? models[modelId] : null;
   const money = value => new Intl.NumberFormat('ru-RU').format(value) + '\u00a0₽';
   const selectedText = model ? model[0] + (model[1] ? ' — от ' + money(model[1]) : '') : '';
-  const saunaKinds = new Map([
-    ['Круглую баню-бочку', ['bochka']],
-    ['Квадро-бочку или овал', ['viking', 'quadro-oval', 'quadro-bochka', 'quadro-deluxe', 'parus']],
-    ['Баню на прицепе', ['trailer']],
-    ['Пока выбираю — нужна помощь', Object.keys(models)]
-  ]);
-  const kind = saunaOnly
-    ? [...saunaKinds.keys()]
-    : ['Баню-бочку', 'Каркасную баню', 'Каркасный дом', 'Пока выбираю — нужна помощь'];
   const timing = ['В ближайший месяц', 'Через 2–3 месяца', 'Пока присматриваюсь'];
   const budgetBands = [
-    { label: 'До 400 000 ₽', min: 0, max: 400000 },
-    { label: '400 000–600 000 ₽', min: 400000, max: 600000 },
-    { label: 'От 600 000 ₽', min: 600000, max: Infinity }
+    { label: 'До 400 000 ₽', min: 0, max: 400000, recommendations: ['bochka'] },
+    { label: '400 000–600 000 ₽', min: 400000, max: 600000, recommendations: ['viking'] },
+    { label: saunaOnly ? 'Свыше 600 000 ₽' : 'От 600 000 ₽', min: 600000, max: Infinity, recommendations: ['quadro-oval', 'quadro-deluxe'] }
   ];
   const questions = [
-    model
-      ? { title: 'Что вас интересует в этом проекте?', options: ['Рассчитать выбранный вариант', 'Сравнить с похожими вариантами', 'Уточнить комплектацию'] }
-      : { title: saunaOnly ? 'Какую баню рассматриваете?' : 'Что вы рассматриваете?', options: kind },
     {
       title: 'На сколько человек рассчитываете?',
       options: ['1–2 человека', '3–4 человека', '5 и больше']
@@ -55,11 +43,25 @@
     { title: 'Когда планируете покупку?', options: timing },
     { title: 'На какой бюджет ориентируетесь?', options: budgetBands.map(band => band.label) }
   ];
-  const key = 'banipremium-selection-v2:' + (model ? modelId : 'all');
+  if (!saunaOnly) {
+    questions.unshift(model
+      ? { title: 'Что вас интересует в этом проекте?', options: ['Рассчитать выбранный вариант', 'Сравнить с похожими вариантами', 'Уточнить комплектацию'] }
+      : { title: 'Что вы рассматриваете?', options: ['Баню-бочку', 'Каркасную баню', 'Каркасный дом', 'Пока выбираю — нужна помощь'] });
+  }
+  const draftId = model ? modelId : 'all';
+  const legacyKey = 'banipremium-selection-v2:' + draftId;
+  const key = saunaOnly ? 'banipremium-selection-v3:' + draftId : legacyKey;
   const answers = questions.map(() => null);
   let step = 0;
   try {
-    const draft = JSON.parse(sessionStorage.getItem(key) || 'null');
+    const stored = sessionStorage.getItem(key);
+    let draft = JSON.parse(stored || 'null');
+    if (saunaOnly && stored === null) {
+      const legacyDraft = JSON.parse(sessionStorage.getItem(legacyKey) || 'null');
+      if (Array.isArray(legacyDraft)) {
+        draft = legacyDraft.slice(1).map(answer => answer === 'От 600 000 ₽' ? budgetBands.at(-1).label : answer);
+      }
+    }
     if (Array.isArray(draft)) {
       answers.forEach((_, index) => {
         if (questions[index].options.includes(draft[index])) answers[index] = draft[index];
@@ -76,6 +78,9 @@
   const questionView = dialog.querySelector('#quiz-question-view');
   const resultView = dialog.querySelector('#quiz-result-view');
   const resultHeading = dialog.querySelector('#quiz-result-heading');
+  const recommendations = dialog.querySelector('#quiz-recommendations');
+  const resultSelection = dialog.querySelector('#quiz-result-selection');
+  const resultPrice = dialog.querySelector('#quiz-result-price');
   const summary = dialog.querySelector('#quiz-summary');
   const progress = dialog.querySelector('progress');
   const progressSection = dialog.querySelector('#quiz-progress-section');
@@ -85,6 +90,7 @@
   const selected = dialog.querySelector('#quiz-selected');
   const edit = dialog.querySelector('.quiz-edit');
   const answersToggle = dialog.querySelector('.quiz-answers-toggle');
+  progress.max = questions.length;
 
   if (model) {
     selected.hidden = false;
@@ -110,17 +116,28 @@
       row.append(label, answer);
       summary.append(row);
     });
-    const price = dialog.querySelector('#quiz-result-price');
-    price.hidden = Boolean(model) || (!saunaOnly && answers[0] !== 'Баню-бочку');
-    if (price.hidden) return;
-    const budget = budgetBands.find(band => band.label === answers[3]);
-    const candidates = saunaOnly ? saunaKinds.get(answers[0]).map(id => models[id]) : Object.values(models);
-    const options = candidates.filter(([, value]) => value >= budget.min && value < budget.max);
-    if (options.length === 0) {
-      price.textContent = 'По выбранному формату уточним варианты и стоимость по вашей заявке.';
+  }
+
+  function showRecommendations() {
+    const budget = budgetBands.find(band => band.label === answers.at(-1));
+    if (saunaOnly) {
+      const hasPair = budget.recommendations.length > 1;
+      resultHeading.textContent = hasPair ? 'Подходящие бани' : 'Лучшая баня для вас';
+      recommendations.classList.toggle('quiz-recommendations-pair', hasPair);
+      recommendations.querySelectorAll('[data-model]').forEach(card => {
+        card.hidden = !budget.recommendations.includes(card.dataset.model);
+      });
+      resultSelection.hidden = !model;
+      if (model) resultSelection.textContent = 'Вы выбрали: ' + selectedText;
       return;
     }
-    price.textContent = 'Модели в выбранном бюджете: ' + options.map(([name, value]) => name + ' от ' + money(value)).join(', ') + '.';
+    resultHeading.textContent = model ? selectedText : 'Ваш выбор';
+    resultPrice.hidden = Boolean(model) || answers[0] !== 'Баню-бочку';
+    if (resultPrice.hidden) return;
+    const options = Object.values(models).filter(([, value]) => value >= budget.min && value < budget.max);
+    resultPrice.textContent = options.length
+      ? 'Модели в выбранном бюджете: ' + options.map(([name, value]) => name + ' от ' + money(value)).join(', ') + '.'
+      : 'По выбранному формату уточним варианты и стоимость по вашей заявке.';
   }
 
   function render(focus = true) {
@@ -130,11 +147,11 @@
     resultView.hidden = !done;
     selected.hidden = !model || done;
     progress.value = done ? questions.length : step;
-    progressPercent.textContent = (progress.value / progress.max * 100) + '%';
+    progressPercent.textContent = Math.round(progress.value / progress.max * 100) + '%';
     progressNote.hidden = done;
-    stepLabel.textContent = done ? '4 ответа из 4' : 'Вопрос ' + (step + 1) + ' из 4';
+    stepLabel.textContent = done ? `${questions.length} ответа из ${questions.length}` : `Вопрос ${step + 1} из ${questions.length}`;
     if (done) {
-      resultHeading.textContent = model ? selectedText : 'Ваш выбор';
+      showRecommendations();
       summary.hidden = true;
       answersToggle.setAttribute('aria-expanded', 'false');
       showSummary();
@@ -180,14 +197,17 @@
   });
   edit.addEventListener('click', () => { step = 0; render(); });
   window.saunaQuiz = {
-    // Both lead routes preserve four answer rows; include the selection and price in the first.
+    // Keep the selected catalog model alongside the answers sent with a lead.
     getLeadDetails: () => ({ quiz: answers.map((answer, index) => ({
-      question: index === 0 && model ? 'Выбранная модель и запрос' : questions[index].title,
+      question: index === 0 && model && !saunaOnly ? 'Выбранная модель и запрос' : questions[index].title,
       answer: index === 0 && model ? selectedText + '. ' + answer : answer
     })) }),
     setSubmitting: active => { edit.disabled = active; },
     markSubmitted: () => {
-      try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
+      try {
+        if (saunaOnly) sessionStorage.setItem(key, '[]');
+        else sessionStorage.removeItem(key);
+      } catch { /* Storage is optional. */ }
       resultView.hidden = true;
       document.body.classList.remove('quiz-result-active');
       progressSection.hidden = true;

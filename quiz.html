@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/logo-web.png" type="image/png">
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261007d">
   <link rel="stylesheet" href="styles-trw.css?v=20261205d">
-  <link rel="stylesheet" href="main-site.css?v=20261206a">
+  <link rel="stylesheet" href="main-site.css?v=20261206b">
 </head>
 <body class="quiz-page">
   <a class="skip-link" href="#quiz">К вопросам подбора</a>
@@ -29,7 +29,7 @@
             <span id="quiz-progress-percent">0%</span>
           </div>
           <div class="quiz-progress-track">
-            <progress class="quiz-progress" max="4" value="0" aria-label="Прогресс подбора"></progress>
+            <progress class="quiz-progress" max="3" value="0" aria-label="Прогресс подбора"></progress>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12"/><path d="M12 9H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg>
           </div>
           <p class="quiz-progress-note" id="quiz-progress-note">В конце покажем подарок при заказе бани</p>
@@ -44,7 +44,25 @@
         </div>
         <div id="quiz-result-view" hidden>
           <h2 id="quiz-result-heading" tabindex="-1">Ваш выбор</h2>
-          <p class="quiz-result-price" id="quiz-result-price" hidden></p>
+          <ul class="quiz-recommendations" id="quiz-recommendations" aria-labelledby="quiz-result-heading">
+            <li class="quiz-recommendation" data-model="bochka" hidden>
+              <img src="assets/bochka-classic-small.jpg" width="130" height="86" alt="" loading="lazy">
+              <span>Классическая баня-бочка</span>
+            </li>
+            <li class="quiz-recommendation" data-model="viking" hidden>
+              <img src="assets/viking.jpg" width="130" height="86" alt="" loading="lazy">
+              <span>Викинг</span>
+            </li>
+            <li class="quiz-recommendation" data-model="quadro-oval" hidden>
+              <img src="assets/quadro-oval.jpg" width="130" height="86" alt="" loading="lazy">
+              <span>Квадро-овал</span>
+            </li>
+            <li class="quiz-recommendation" data-model="quadro-deluxe" hidden>
+              <img src="assets/quadro-deluxe.jpg" width="130" height="86" alt="" loading="lazy">
+              <span>Квадро Делюкс</span>
+            </li>
+          </ul>
+          <p class="quiz-result-selection" id="quiz-result-selection" hidden></p>
           <figure class="quiz-reward">
             <img src="assets/drovnik-sota.jpg" alt="Деревянный дровник из трёх шестигранных секций" width="1000" height="667" loading="lazy">
             <figcaption>
@@ -80,6 +98,6 @@
   </main>
   <script src="phone.js?v=20261027b" defer></script>
   <script src="script.js?v=20261204a" defer></script>
-  <script src="quiz.js?v=20261206a" defer></script>
+  <script src="quiz.js?v=20261206b" defer></script>
 </body>
 </html>
