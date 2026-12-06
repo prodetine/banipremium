@@ -38,7 +38,7 @@
   ];
   const budgetQuestion = { title: 'На какой бюджет ориентируетесь?', options: budgetBands.map(band => band.label) };
   const mobilePriority = 'Поездки с баней (мобильность)';
-  const standardEquipment = 'Базовая комплектация';
+  const undecidedEquipment = 'Пока не определились';
   const questions = [
     {
       title: 'На сколько человек рассчитываете?',
@@ -50,7 +50,7 @@
   if (equipmentFlow) {
     questions.push({
       title: 'Какие опции добавить?',
-      options: [standardEquipment, 'Более мощная печь', 'Душевая', 'Уличное освещение']
+      options: [undecidedEquipment, 'Более мощная печь', 'Душевая', 'Уличное освещение']
     });
   } else if (saunaOnly) {
     questions.push({
@@ -150,8 +150,8 @@
       resultSelection.hidden = !equipmentFlow;
       if (equipmentFlow) {
         const basePrice = 'Базовая комплектация от ' + money(model[1]) + '.';
-        resultSelection.textContent = lastAnswer === standardEquipment
-          ? basePrice
+        resultSelection.textContent = lastAnswer === undecidedEquipment
+          ? basePrice + ' Поможем выбрать опции.'
           : basePrice + ' В расчёте учтём пожелание: ' + lastAnswer.toLocaleLowerCase('ru-RU') + '.';
       }
       return;
