@@ -35,15 +35,22 @@
     { label: '400 000–600 000 ₽', min: 400000, max: 600000, recommendations: ['viking'] },
     { label: saunaOnly ? 'Свыше 600 000 ₽' : 'От 600 000 ₽', min: 600000, max: Infinity, recommendations: ['quadro-oval', 'quadro-deluxe'] }
   ];
+  const budgetQuestion = { title: 'На какой бюджет ориентируетесь?', options: budgetBands.map(band => band.label) };
+  const mobilePriority = 'Поездки с баней (мобильность)';
   const questions = [
     {
       title: 'На сколько человек рассчитываете?',
       options: ['1–2 человека', '3–4 человека', '5 и больше']
     },
     { title: 'Когда планируете покупку?', options: timing },
-    { title: 'На какой бюджет ориентируетесь?', options: budgetBands.map(band => band.label) }
+    budgetQuestion
   ];
-  if (!saunaOnly) {
+  if (saunaOnly) {
+    questions.push({
+      title: 'Что для вас важнее?',
+      options: [mobilePriority, 'Маленький размер (компактность)', 'Максимальный комфорт', 'Пока не знаю']
+    });
+  } else {
     questions.unshift(model
       ? { title: 'Что вас интересует в этом проекте?', options: ['Рассчитать выбранный вариант', 'Сравнить с похожими вариантами', 'Уточнить комплектацию'] }
       : { title: 'Что вы рассматриваете?', options: ['Баню-бочку', 'Каркасную баню', 'Каркасный дом', 'Пока выбираю — нужна помощь'] });
@@ -119,13 +126,14 @@
   }
 
   function showRecommendations() {
-    const budget = budgetBands.find(band => band.label === answers.at(-1));
+    const budget = budgetBands.find(band => band.label === answers[questions.indexOf(budgetQuestion)]);
     if (saunaOnly) {
-      const hasPair = budget.recommendations.length > 1;
-      resultHeading.textContent = hasPair ? 'Подходящие бани' : 'Лучшая баня для вас';
+      const recommendedModels = answers.at(-1) === mobilePriority ? ['trailer'] : budget.recommendations;
+      const hasPair = recommendedModels.length > 1;
+      resultHeading.textContent = hasPair ? 'Лучшие бани для вас:' : 'Лучшая баня для вас:';
       recommendations.classList.toggle('quiz-recommendations-pair', hasPair);
       recommendations.querySelectorAll('[data-model]').forEach(card => {
-        card.hidden = !budget.recommendations.includes(card.dataset.model);
+        card.hidden = !recommendedModels.includes(card.dataset.model);
       });
       resultSelection.hidden = !model;
       if (model) resultSelection.textContent = 'Вы выбрали: ' + selectedText;
