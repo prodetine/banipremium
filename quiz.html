@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Подбор бани или дома — Бани-бочки Премиум</title>
+  <title>Подбор бани — Бани-бочки Премиум</title>
   <meta name="theme-color" content="#070e17">
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/logo-web.png" type="image/png">
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261007d">
   <link rel="stylesheet" href="styles-trw.css?v=20261205d">
+  <link rel="stylesheet" href="main-site.css?v=20261206a">
 </head>
 <body class="quiz-page">
   <a class="skip-link" href="#quiz">К вопросам подбора</a>
@@ -18,9 +19,9 @@
     <a class="header-phone" href="tel:+79157750909">+7 915 775-09-09</a>
   </header>
   <main class="quiz-page-main">
-    <section class="quiz-dialog quiz-page-panel" id="quiz" aria-labelledby="quiz-title">
+    <section class="quiz-dialog quiz-page-panel" id="quiz" data-quiz-scope="sauna" aria-labelledby="quiz-title">
       <div class="quiz-shell">
-        <h1 id="quiz-title">Подбор бани или дома</h1>
+        <h1 id="quiz-title">Подбор бани</h1>
         <p class="quiz-selected" id="quiz-selected" hidden></p>
         <div id="quiz-progress-section">
           <div class="quiz-progress-caption">
@@ -79,6 +80,6 @@
   </main>
   <script src="phone.js?v=20261027b" defer></script>
   <script src="script.js?v=20261204a" defer></script>
-  <script src="quiz.js?v=20261205d" defer></script>
+  <script src="quiz.js?v=20261206a" defer></script>
 </body>
 </html>

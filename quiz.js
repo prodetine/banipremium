@@ -4,6 +4,7 @@
     if (location.hash === '#quiz') location.replace('quiz.html');
     return;
   }
+  const saunaOnly = dialog.dataset.quizScope === 'sauna';
 
   // The order of the barrel models follows the public catalog.
   const models = {
@@ -13,18 +14,30 @@
     'quadro-bochka': ['Квадро-бочка', 210000],
     'quadro-deluxe': ['Квадро Делюкс', 600000],
     parus: ['Парус', 390000],
-    trailer: ['Баня на прицепе', 350000],
-    'frame-home-1': ['Каркасный дом · проект 1'],
-    'frame-home-2': ['Каркасный дом · проект 2'],
-    'frame-sauna': ['Каркасная баня · проект 3'],
-    'frame-home-4': ['Каркасный дом · проект 4'],
-    'frame-home-5': ['Каркасный дом · проект 5']
+    trailer: ['Баня на прицепе', 350000]
   };
+  if (!saunaOnly) {
+    Object.assign(models, {
+      'frame-home-1': ['Каркасный дом · проект 1'],
+      'frame-home-2': ['Каркасный дом · проект 2'],
+      'frame-sauna': ['Каркасная баня · проект 3'],
+      'frame-home-4': ['Каркасный дом · проект 4'],
+      'frame-home-5': ['Каркасный дом · проект 5']
+    });
+  }
   const modelId = new URLSearchParams(location.search).get('model');
   const model = Object.hasOwn(models, modelId) ? models[modelId] : null;
   const money = value => new Intl.NumberFormat('ru-RU').format(value) + '\u00a0₽';
   const selectedText = model ? model[0] + (model[1] ? ' — от ' + money(model[1]) : '') : '';
-  const kind = ['Баню-бочку', 'Каркасную баню', 'Каркасный дом', 'Пока выбираю — нужна помощь'];
+  const saunaKinds = new Map([
+    ['Круглую баню-бочку', ['bochka']],
+    ['Квадро-бочку или овал', ['viking', 'quadro-oval', 'quadro-bochka', 'quadro-deluxe', 'parus']],
+    ['Баню на прицепе', ['trailer']],
+    ['Пока выбираю — нужна помощь', Object.keys(models)]
+  ]);
+  const kind = saunaOnly
+    ? [...saunaKinds.keys()]
+    : ['Баню-бочку', 'Каркасную баню', 'Каркасный дом', 'Пока выбираю — нужна помощь'];
   const timing = ['В ближайший месяц', 'Через 2–3 месяца', 'Пока присматриваюсь'];
   const budgetBands = [
     { label: 'До 400 000 ₽', min: 0, max: 400000 },
@@ -34,7 +47,7 @@
   const questions = [
     model
       ? { title: 'Что вас интересует в этом проекте?', options: ['Рассчитать выбранный вариант', 'Сравнить с похожими вариантами', 'Уточнить комплектацию'] }
-      : { title: 'Что вы рассматриваете?', options: kind },
+      : { title: saunaOnly ? 'Какую баню рассматриваете?' : 'Что вы рассматриваете?', options: kind },
     {
       title: 'На сколько человек рассчитываете?',
       options: ['1–2 человека', '3–4 человека', '5 и больше']
@@ -98,10 +111,15 @@
       summary.append(row);
     });
     const price = dialog.querySelector('#quiz-result-price');
-    price.hidden = Boolean(model) || answers[0] !== 'Баню-бочку';
+    price.hidden = Boolean(model) || (!saunaOnly && answers[0] !== 'Баню-бочку');
     if (price.hidden) return;
     const budget = budgetBands.find(band => band.label === answers[3]);
-    const options = Object.values(models).filter(([, value]) => value >= budget.min && value < budget.max);
+    const candidates = saunaOnly ? saunaKinds.get(answers[0]).map(id => models[id]) : Object.values(models);
+    const options = candidates.filter(([, value]) => value >= budget.min && value < budget.max);
+    if (options.length === 0) {
+      price.textContent = 'По выбранному формату уточним варианты и стоимость по вашей заявке.';
+      return;
+    }
     price.textContent = 'Модели в выбранном бюджете: ' + options.map(([name, value]) => name + ' от ' + money(value)).join(', ') + '.';
   }
 
