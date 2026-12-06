@@ -62,28 +62,21 @@
       ? { title: 'Что вас интересует в этом проекте?', options: ['Рассчитать выбранный вариант', 'Сравнить с похожими вариантами', 'Уточнить комплектацию'] }
       : { title: 'Что вы рассматриваете?', options: ['Баню-бочку', 'Каркасную баню', 'Каркасный дом', 'Пока выбираю — нужна помощь'] });
   }
-  const draftId = model ? modelId : 'all';
-  const legacyKey = 'banipremium-selection-v2:' + draftId;
-  const key = saunaOnly ? 'banipremium-selection-v3:' + draftId : legacyKey;
+  const key = saunaOnly ? null : 'banipremium-selection-v2:' + (model ? modelId : 'all');
   const answers = questions.map(() => null);
   let step = 0;
-  try {
-    const stored = sessionStorage.getItem(key);
-    let draft = JSON.parse(stored || 'null');
-    if (saunaOnly && stored === null) {
-      const legacyDraft = JSON.parse(sessionStorage.getItem(legacyKey) || 'null');
-      if (Array.isArray(legacyDraft)) {
-        draft = legacyDraft.slice(1).map(answer => answer === 'От 600 000 ₽' ? budgetBands.at(-1).label : answer);
+  if (key) {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (Array.isArray(draft)) {
+        answers.forEach((_, index) => {
+          if (questions[index].options.includes(draft[index])) answers[index] = draft[index];
+        });
+        const unanswered = answers.indexOf(null);
+        step = unanswered < 0 ? questions.length : unanswered;
       }
-    }
-    if (Array.isArray(draft)) {
-      answers.forEach((_, index) => {
-        if (questions[index].options.includes(draft[index])) answers[index] = draft[index];
-      });
-      const unanswered = answers.indexOf(null);
-      step = unanswered < 0 ? questions.length : unanswered;
-    }
-  } catch { /* The selection still works when storage is unavailable. */ }
+    } catch { /* The selection still works when storage is unavailable. */ }
+  }
 
   const heading = dialog.querySelector('#quiz-heading');
   const fieldset = dialog.querySelector('.quiz-options');
@@ -98,6 +91,7 @@
   const summary = dialog.querySelector('#quiz-summary');
   const progress = dialog.querySelector('progress');
   const progressSection = dialog.querySelector('#quiz-progress-section');
+  const confirmation = dialog.querySelector('#quiz-confirmation');
   const progressPercent = dialog.querySelector('#quiz-progress-percent');
   const progressNote = dialog.querySelector('#quiz-progress-note');
   const stepLabel = dialog.querySelector('#quiz-step-label');
@@ -120,6 +114,7 @@
   }
 
   const save = () => {
+    if (!key) return;
     try { sessionStorage.setItem(key, JSON.stringify(answers)); } catch { /* Storage is optional. */ }
   };
 
@@ -192,6 +187,7 @@
       radio.type = 'radio';
       radio.name = 'quiz-answer';
       radio.value = option;
+      if (saunaOnly) radio.autocomplete = 'off';
       radio.checked = answers[step] === option;
       radio.addEventListener('change', () => {
         answers[step] = option;
@@ -212,6 +208,7 @@
   next.addEventListener('click', () => {
     if (answers[step] === null) return;
     step++;
+    if (saunaOnly) answers.fill(null, step);
     render();
   });
   back.addEventListener('click', () => { step--; render(); });
@@ -220,7 +217,21 @@
     summary.hidden = !expanded;
     answersToggle.setAttribute('aria-expanded', String(expanded));
   });
-  edit.addEventListener('click', () => { step = 0; render(); });
+  function restart(focus = true) {
+    if (saunaOnly) answers.fill(null);
+    step = 0;
+    render(focus);
+  }
+
+  edit.addEventListener('click', () => restart());
+  if (saunaOnly) {
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      progressSection.hidden = false;
+      confirmation.hidden = true;
+      restart(false);
+    });
+  }
   window.saunaQuiz = {
     // Keep the selected catalog model alongside the answers sent with a lead.
     getLeadDetails: () => ({ quiz: answers.map((answer, index) => ({
@@ -229,14 +240,13 @@
     })) }),
     setSubmitting: active => { edit.disabled = active; },
     markSubmitted: () => {
-      try {
-        if (saunaOnly) sessionStorage.setItem(key, '[]');
-        else sessionStorage.removeItem(key);
-      } catch { /* Storage is optional. */ }
+      if (key) {
+        try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
+      }
       resultView.hidden = true;
       document.body.classList.remove('quiz-result-active');
       progressSection.hidden = true;
-      dialog.querySelector('#quiz-confirmation').hidden = false;
+      confirmation.hidden = false;
       dialog.querySelector('#quiz-confirmation-heading').focus();
     }
   };
