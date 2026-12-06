@@ -27,6 +27,7 @@
   }
   const modelId = new URLSearchParams(location.search).get('model');
   const model = Object.hasOwn(models, modelId) ? models[modelId] : null;
+  const equipmentFlow = saunaOnly && Boolean(model);
   const money = value => new Intl.NumberFormat('ru-RU').format(value) + '\u00a0₽';
   const selectedText = model ? model[0] + (model[1] ? ' — от ' + money(model[1]) : '') : '';
   const timing = ['В ближайший месяц', 'Через 2–3 месяца', 'Пока присматриваюсь'];
@@ -37,6 +38,7 @@
   ];
   const budgetQuestion = { title: 'На какой бюджет ориентируетесь?', options: budgetBands.map(band => band.label) };
   const mobilePriority = 'Поездки с баней (мобильность)';
+  const standardEquipment = 'Базовая комплектация';
   const questions = [
     {
       title: 'На сколько человек рассчитываете?',
@@ -45,7 +47,12 @@
     { title: 'Когда планируете покупку?', options: timing },
     budgetQuestion
   ];
-  if (saunaOnly) {
+  if (equipmentFlow) {
+    questions.push({
+      title: 'Какие опции добавить?',
+      options: [standardEquipment, 'Более мощная печь', 'Душевая', 'Уличное освещение']
+    });
+  } else if (saunaOnly) {
     questions.push({
       title: 'Что для вас важнее?',
       options: [mobilePriority, 'Маленький размер (компактность)', 'Максимальный комфорт', 'Пока не знаю']
@@ -99,6 +106,10 @@
   const answersToggle = dialog.querySelector('.quiz-answers-toggle');
   progress.max = questions.length;
 
+  if (equipmentFlow) {
+    dialog.querySelector('#quiz-title').textContent = 'Подбор комплектации';
+    document.title = 'Подбор комплектации — Бани-бочки Премиум';
+  }
   if (model) {
     selected.hidden = false;
     selected.textContent = 'Вы выбрали: ' + selectedText;
@@ -128,15 +139,21 @@
   function showRecommendations() {
     const budget = budgetBands.find(band => band.label === answers[questions.indexOf(budgetQuestion)]);
     if (saunaOnly) {
-      const recommendedModels = answers.at(-1) === mobilePriority ? ['trailer'] : budget.recommendations;
+      const lastAnswer = answers.at(-1);
+      const recommendedModels = equipmentFlow ? [modelId] : lastAnswer === mobilePriority ? ['trailer'] : budget.recommendations;
       const hasPair = recommendedModels.length > 1;
-      resultHeading.textContent = hasPair ? 'Лучшие бани для вас:' : 'Лучшая баня для вас:';
+      resultHeading.textContent = equipmentFlow ? 'Закрепили ваш выбор' : hasPair ? 'Лучшие бани для вас:' : 'Лучшая баня для вас:';
       recommendations.classList.toggle('quiz-recommendations-pair', hasPair);
       recommendations.querySelectorAll('[data-model]').forEach(card => {
         card.hidden = !recommendedModels.includes(card.dataset.model);
       });
-      resultSelection.hidden = !model;
-      if (model) resultSelection.textContent = 'Вы выбрали: ' + selectedText;
+      resultSelection.hidden = !equipmentFlow;
+      if (equipmentFlow) {
+        const basePrice = 'Базовая комплектация от ' + money(model[1]) + '.';
+        resultSelection.textContent = lastAnswer === standardEquipment
+          ? basePrice
+          : basePrice + ' В расчёте учтём пожелание: ' + lastAnswer.toLocaleLowerCase('ru-RU') + '.';
+      }
       return;
     }
     resultHeading.textContent = model ? selectedText : 'Ваш выбор';
