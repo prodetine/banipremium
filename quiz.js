@@ -50,7 +50,7 @@
   if (equipmentFlow) {
     questions.push({
       title: 'Какие опции добавить?',
-      options: [undecidedEquipment, 'Более мощная печь', 'Душевая', 'Уличное освещение']
+      options: ['Более мощная печь', 'Душевая', 'Уличное освещение', undecidedEquipment]
     });
   } else if (saunaOnly) {
     questions.push({
