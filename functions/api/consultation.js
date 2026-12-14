@@ -2,12 +2,12 @@ import { json } from '../_utils.js';
 import { onRequestPost as sendToTelegram } from './telegram.js';
 
 const siteOrigin = 'https://prodetine.github.io';
-const pagesOrigin = 'https://banizhochki.pages.dev';
+const allowedOrigins = new Set([siteOrigin, 'https://banizhochki.pages.dev', 'https://xn--80abnlbxbdtk0b.xn--p1ai', 'https://www.xn--80abnlbxbdtk0b.xn--p1ai']);
 const maxBodyBytes = 12000;
 
 export async function onRequest({ request, env }) {
   const origin = request.headers.get('Origin');
-  if (origin && origin !== siteOrigin && origin !== pagesOrigin) {
+  if (origin && !allowedOrigins.has(origin)) {
     return json({ error: 'Forbidden' }, 403);
   }
   const headers = {

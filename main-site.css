@@ -190,3 +190,20 @@
   .legal-page .legal-content .eyebrow { display: none; }
   .legal-page .legal-content .legal-note { margin-top: 12px; padding: 8px 12px; background: transparent; border-color: #9eaaad; }
 }
+
+
+.showroom-photo {
+  max-width: 900px;
+  margin: clamp(24px, 4vw, 40px) auto 0;
+}
+.showroom-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.showroom-photo figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  text-align: center;
+}
